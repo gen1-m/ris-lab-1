@@ -1,0 +1,603 @@
+\section{Task 1} \pagenumbering{roman}
+
+\subsection{Objective} 
+In this task, we delve into the ROS Robot Operating System configuration for a simulated
+Unmanned Underwater Vehicle UUV using the \textcolor{blue}{rexrov\_default.launch} file.    \\
+
+The primary objective is to gain insights into the system architecture, communication structure, and the 
+interplay between different ROS nodes facilitating the UUV's functionality.
+The UUV simulation is a representation of a complex robotic system equipped with various sensors, 
+controllers, and mechanisms for underwater navigation and exploration. 
+Leveraging ROS, the de facto middleware for robotic applications, allows for the modular design
+and seamless integration of components, fostering flexibility and extensibility in the development 
+and deployment of UUV systems. The \textcolor{blue}{rexrov\_default.launch} file orchestrates the launch sequence, 
+initializing crucial nodes 
+responsible for control, state estimation, teleoperation, and visualization. Understanding the
+roles of these nodes, the topics they communicate on, and the services they offer is paramount for 
+comprehending the system's behavior and enabling effective control and analysis.            \\
+
+As part of this exploration, we scrutinize the active nodes, inspect the communication 
+channels through topics, and examine the configurability options exposed via services. 
+This lab not only emphasizes the practical aspects of ROS-based UUV system configuration 
+but also underscores the significance of modularity and dynamic reconfiguration in the 
+realm of robotic systems.                                                                   \\
+
+Through this analysis, we aim to unveil the intricacies of the ROS-based UUV environment, 
+ providing a foundation for further research, development, and optimization of underwater 
+robotic applications. The insights gained from this lab contribute to a broader understanding 
+of ROS-based control architectures, fostering proficiency in the deployment of robotic systems 
+across diverse environments and applications.
+
+\subsection{Part a)} 
+
+    \subsubsection{Terminal commmands and graphical output} 
+    During this task, we use the \textcolor{blue}{rexrov\_default.launch} file to launch the UUV simulation.
+    The launch file is located in the \textcolor{blue}{uuv\_gazebo} package, which is a ROS package for
+    simulating UUVs in Gazebo. The \textcolor{blue}{rexrov\_default.launch} file is located in the
+    \textcolor{blue}{launch} directory of the \textcolor{blue}{uuv\_gazebo} package. The launch file
+    is used to launch the UUV simulation with the RexRov vehicle model. The RexRov vehicle model is shown in Figure \ref{fig:1a1}. \\
+
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=0.6\textwidth]{Task_1/RvizGUI.png}
+            \caption{Robot model in RViz}
+            \label{fig:1a1}
+        \end{figure}
+
+    The launch file is launched using the following command: \\
+    \textcolor{blue}{\$ roslaunch uuv\_gazebo rexrov\_default.launch} \\
+    \newpage
+
+    Using the \textcolor{blue}{\$ rosnode list} command, we can view the active nodes in the ROS system. 
+    In a similar fashion, we can use the \textcolor{blue}{\$ rostopic list} command to view the active 
+    topics, as well as \textcolor{blue}{\$ rosservice list} command to view the active services in the 
+    ROS system. In the graph below (Figure \ref{fig:1a2}), we can see the active nodes and topics.
+
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.8\textwidth]{Task_1/nodes-topics-active.png}
+        \caption{Active nodes and topics in the ROS system}
+        \label{fig:1a2}
+    \end{figure}
+
+    
+    The aforementioned are listed below:
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% NODES %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+    \subsubsection{Nodes} 
+        \begin{itemize}
+            \item /rexrov/acceleration\_control
+                \begin{itemize}
+                    \item Description: Controls the acceleration of the UUV.
+                \end{itemize}
+            \item /rexrov/ground\_truth\_to\_tf\_rexrov
+                \begin{itemize}
+                    \item Description: Converts ground truth information to TF transforms for visualization.
+                \end{itemize}
+            \item /rexrov/joy\_uuv\_velocity\_teleop
+                \begin{itemize}
+                    \item Description: Node for teleoperating the UUV using a joystick.
+                \end{itemize}
+            \item /rexrov/robot\_state\_publisher
+                \begin{itemize}
+                    \item Description: Publishes the robot's state information.
+                \end{itemize}
+            \item /rexrov/thruster\_allocator
+                \begin{itemize}
+                    \item Description: Allocates thruster forces to achieve desired motions.
+                \end{itemize}
+            \item /rexrov/urdf\_spawner
+                \begin{itemize}
+                    \item Description: Spawns the URDF model of the UUV.
+                \end{itemize}
+            \item /rexrov/velocity\_control
+                \begin{itemize}
+                    \item Description: Controls the velocity of the UUV.
+                \end{itemize}
+            \item /rosout
+                \begin{itemize}
+                    \item Description: ROS logging output.
+                \end{itemize}
+            \item /rviz
+                \begin{itemize}
+                    \item Description: RViz visualization tool.
+                \end{itemize}
+        \end{itemize}
+
+%%%%%%%%%%%%%%%%%%%%% TOPICS %%%%%%%%%%%%%%%%%%%%%%%%
+        
+        \subsubsection{Topics}
+
+        \begin{itemize}
+            \item /rexrov/cmd\_accel, /rexrov/cmd\_force, /rexrov/cmd\_vel
+                \begin{itemize}
+                    \item Description: Topics for sending acceleration, force, and velocity commands to the UUV.
+                \end{itemize}
+        \end{itemize}
+
+        \begin{itemize}
+            \item /rexrov/current\_velocity\_marker, /rexrov/current\_velocity\_marker\_array
+                \begin{itemize}
+                    \item Description: Topics for visualizing the current velocity of the UUV.
+                \end{itemize}
+        \end{itemize}
+
+        \begin{itemize}
+            \item /rexrov/dvl\_sonar0 to /rexrov/dvl\_sonar3
+                \begin{itemize}
+                    \item Description: Topics providing data from DVL (Doppler Velocity Log) and Sonar sensors.
+                \end{itemize}
+        \end{itemize}
+
+        \begin{itemize}
+            \item /rexrov/ground\_truth\_to\_tf\_rexrov/euler, /rexrov/ground\_truth\_to\_tf\_rexrov/pose
+                \begin{itemize}
+                    \item Description: Topics for ground truth Euler angles and pose information.
+                \end{itemize}
+        \end{itemize}
+
+        \begin{itemize}
+            \item /rexrov/home\_pressed
+                \begin{itemize}
+                    \item Description: Topic indicating the home button press event.
+                \end{itemize}
+        \end{itemize}
+
+        \begin{itemize}
+            \item /rexrov/joint\_states
+                \begin{itemize}
+                    \item Description: Topic providing joint states of the UUV.
+                \end{itemize}
+        \end{itemize}
+
+        \begin{itemize}
+            \item /rexrov/joy
+                \begin{itemize}
+                    \item Description: Topic for joystick input.
+                \end{itemize}
+        \end{itemize}
+
+        \begin{itemize}
+            \item /rexrov/pose\_gt
+                \begin{itemize}
+                    \item Description: Topic for ground truth pose information.
+                \end{itemize}   
+        \end{itemize}
+
+        \begin{itemize}
+            \item /rexrov/rexrov/camera/camera\_image
+                \begin{itemize}
+                    \item Description: Topic for UUV camera images.
+                \end{itemize}
+        \end{itemize}
+
+        \begin{itemize}
+            \item /tf and /tf\_static
+                \begin{itemize}
+                    \item Description: Topics for transformations between frames.
+                \end{itemize}
+        \end{itemize}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%% SERVICES %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+    \subsubsection{Services}
+        
+        \begin{itemize}
+            \item /rexrov/acceleration\_control/get\_loggers, /rexrov/acceleration\_control/set\_logger\_level
+                \begin{itemize}
+                    \item Description: Services for getting and setting logger configurations for acceleration control.
+                \end{itemize}
+        \end{itemize}
+
+        \begin{itemize}
+            \item /rexrov/thruster\_allocator/get\_loggers, /rexrov/thruster\_allocator/set\_logger\_level
+                \begin{itemize}
+                    \item Description: Services for getting and setting logger configurations for thruster allocation.
+                \end{itemize}
+        \end{itemize}
+
+        \begin{itemize}
+            \item /rexrov/thruster\_allocator/tf2\_frames
+                \begin{itemize}
+                    \item Description: Service for TF2 frame information from thruster allocator.
+                \end{itemize}
+        \end{itemize}
+
+        \begin{itemize}
+            \item /rexrov/velocity\_control/get\_loggers, /rexrov/../set\_logger\_level, /rexrov/../set\_parameters
+                \begin{itemize}
+                    \item Description: Services for getting and setting logger configurations and parameters for velocity control.
+                \end{itemize}
+        \end{itemize}
+
+        
+        There were other various services for logging and configuration adjustments on other nodes. 
+        For more information please refer to the zip file containing the screenshots and launch files.
+        
+\newpage
+
+\subsection{Part b)}
+
+	\subsubsection{Commands used and brief explanation of their function}
+	
+	%%%%%%%%%%%%%%%%%%%%  ROSNODE  %%%%%%%%%%%%%%%%%%%%%%
+
+	The \textcolor{blue}{\$ rosnode} command has multiple application scenarios, but we mainly used it 
+	with the arguments \textcolor{blue}{list}, \textcolor{blue}{info} and \textcolor{blue}{kill}. 
+	
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.6\textwidth]{Task_1/commands/rosnode.png}
+		\caption{Representation in the terminal}
+		\label{fig:1a3}
+	\end{figure}
+
+	\begin{itemize}
+		\item \textcolor{blue}{\$ rosnode list} lists all the nodes running in the ROS environment.
+		\item \textcolor{blue}{\$ rosnode info} gives information about a specific node, such as the topics it is subscribed to and the topics it publishes.
+		\item \textcolor{blue}{\$ rosnode kill} kills a specific node. This command is useful when a node is not responding and needs to be restarted.
+	\end{itemize}
+
+	%%%%%%%%%%%%%%%%%%%%  ROSTOPIC  %%%%%%%%%%%%%%%%%%%%%%
+
+	Within our investigation, \textcolor{blue}{\$ rostopic} showcased its versatility,
+	finding prominence with the arguments \textcolor{blue}{list}, \textcolor{blue}{info}, and \textcolor{blue}{echo} as we navigated
+	through various applications of this command.
+
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.6\textwidth]{Task_1/commands/rostopic.png}
+		\caption{Representation in the terminal}
+		\label{fig:1a4}
+	\end{figure}
+	\begin{itemize}
+		\item \textcolor{blue}{\$ rostopic list} lists all the topics running in the ROS environment.
+		\item \textcolor{blue}{\$ rostopic info} gives information about a specific topic, such as the type of messages it publishes and the type of messages it subscribes to.
+		\item \textcolor{blue}{\$ rostopic echo} prints the messages published on a specific topic.
+	\end{itemize}
+
+	\newpage
+
+	%%%%%%%%%%%%%%%%%%%%  ROSSERVICE  %%%%%%%%%%%%%%%%%%%%%%
+
+	% The $ rosservice command exhibits versatility across various application scenarios;
+	%  however, our primary utilization focused on the list and info arguments.
+
+	The \textcolor{blue}{\$ rosservice} command exhibits a lot of versatility as well;
+	however, our primary utilization focused on the \textcolor{blue}{list} and \textcolor{blue}{info}.
+
+
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.6\textwidth]{Task_1/commands/rosservice.png}
+		\caption{Representation in the terminal}
+		\label{fig:1a5}
+	\end{figure}
+
+	\begin{itemize}
+		\item \textcolor{blue}{\$ rosservice list} lists all the services running in the ROS environment.
+		\item \textcolor{blue}{\$ rosservice info} gives information about a specific service, such as the type of messages it publishes and the type of messages it subscribes to.
+	\end{itemize}
+
+	\subsection{Conclusions}
+
+	In conclusion, the examination of ROS nodes, topics, and services within the UUV simulation 
+	using the \textcolor{blue}{uuv\_gazebo/rexrov\_default.launch} file has provided a detailed 
+	glimpse into the communication infrastructure of the system.										\\
+
+	By identifying message types associated with topics and understanding the input/output types 
+	of services, we've elucidated the data structures facilitating communication between different 
+	components of the UUV. This insight is pivotal for comprehending the flow of information, enabling 
+	seamless integration, and fostering interoperability within the ROS-based UUV environment.			\\
+
+	The knowledge gained in this task forms a foundational understanding of the message and service 
+	types crucial for effective communication in robotic systems. This proficiency is essential for
+	researchers, developers, and engineers engaged in the design, development, and optimization of 
+	ROS-driven robotic applications, laying the groundwork for future advancements in the field.
+
+\newpage
+
+\section{Task 2}
+
+\subsection{Objective}
+
+	The objective of this assignment was to develop a launch file that effectively integrates 
+	the Rexrov underwater vehicle \textcolor{blue}{rexrov\_default.launch} with the teleoperation 
+	capabilities provided by the \textcolor{blue}{teleop\_twist\_keyboard} node. Additionally, we 
+	aimed to log the motion commands generated by the teleoperation and visualize the trajectory 
+	of the ROV using ROS tools.
+
+\subsection{Part a)}
+
+	Using the launch file provided in the assignment, we added the \textcolor{blue}{teleop\_twist\_keyboard}
+	node and the necessary parameters to the launch file. The script itself was not that hard to write 
+	except for the fact that we had to think logically about the remapping of the topics. You can clearly 
+	see the remapping in the launch file of the \textcolor{blue}{/cmd\_vel} to \textcolor{blue}{/rexrov/cmd\_vel}. 
+	The launch file is shown in Figure \ref{fig:2a1} and is also included in the $.zip$ folder.
+
+	\subsubsection{Creation of the launch file}
+
+		\begin{figure}[H]
+			\centering
+			\includegraphics[width=1.0\textwidth]{Task_2/launch_file.png}
+			\caption{A screenshot of the launch file }
+			\label{fig:2a1}
+		\end{figure}
+
+	\subsubsection{Running the launch file}
+
+		To run the launch file, we used \textcolor{blue}{\$ roslaunch}, specifically 
+		\textcolor{blue}{\$ roslaunch uuv\_gazebo uuv\_teleop.launch}. \\ After running the 	
+		launch file, we were able to see the robot spawning in the Gazebo environment alongside RViz as well. 
+		The robot is shown in Figure \ref{fig:2a2} and Figure \ref{fig:2a3}. After clicking on the robot's 
+		body in the Gazebo environment you can also control the robot using the keyboard. That is being 
+		possible from the \textcolor{blue}{/teleop\_twist\_keyboard/cmd\_vel} topic. The robot is moving in 
+		the Gazebo environment and the movement is being logged in the terminal. In Figure \ref{fig:2a4} you 
+		can see a fragment of the robot's angular movement in the Gazebo environment.
+		In Figure \ref{fig:2a5} you can see the \textcolor{blue}{rqt\_graph} of the active nodes and topics while the robot is 
+		launched in the Gazebo environment.
+
+		\begin{figure}[H]
+			\centering
+			\includegraphics[width=0.6\textwidth]{Task_2/robot_in_rviz.png}
+			\caption{A screenshot of the robot in RViz}
+			\label{fig:2a2}
+		\end{figure}
+
+		\begin{figure}[H]
+			\centering
+			\includegraphics[width=0.6\textwidth]{Task_2/robot_spawned_in_gazebo.png}
+			\caption{Spawned Robot in Gazebo}
+			\label{fig:2a3}				
+		\end{figure}
+
+		\begin{figure}[H]
+			\centering
+			\includegraphics[width=0.6\textwidth]{Task_2/robot_moving_in_gazebo.png}
+			\caption{Moving Robot in Gazebo}
+			\label{fig:2a4}
+		\end{figure}
+
+		\begin{figure}[H]
+			\centering
+			\includegraphics[width=0.8\textwidth]{Task_2/normal_graph.png}
+			\caption{A screenshot of the rqt\_graph}
+			\label{fig:2a5}
+		\end{figure}
+
+\subsection{Part b)}
+
+	\subsubsection{Logging the robot's movement in a Simulated Environment}
+
+		To log the robot's movement in a simulated environment, we used the \textcolor{blue}{\$ rosbag} 
+		command. The \textcolor{blue}{rosbag} command is used to record and playback the messages 
+		coming from the topics. We used the \textcolor{blue}{rosbag record} command to record the 
+		messages coming from the \textcolor{blue}{/rexrov/cmd\_vel} topic. The command is shown 
+		in Figure \ref{fig:2b1}.
+
+		\begin{figure}[H]
+			\centering
+			\includegraphics[width=0.8\textwidth]{Task_2/rosbag.png}
+			\caption{A screenshot of the rosbag command}
+			\label{fig:2b1}
+		\end{figure}
+
+\newpage
+
+	\subsubsection{Moving the robot around using the bag file}
+		
+		After running the command, we moved the robot around using the \textcolor{blue}{teleop\_twist\_keyboard} 
+		node. After we were done, we stopped the recording by pressing Ctrl+C. The recorded messages were 
+		stored in a bag file named rexrov\_cmd\_vel.bag. The bag file is included in the $.zip$ folder. 
+		To play the bag file and to see the plot created, we used the \textcolor{blue}{\$ rosbag play 'name\_of\_the\_file'}
+		command. The command is shown in Figure \ref{fig:2b2}.
+
+		\begin{figure}[H]
+			\centering
+			\includegraphics[width=0.7\textwidth]{Task_2/plot_with_trajectory.png}
+			\caption{A screenshot of the plot and the trajectory of the robot}
+			\label{fig:2b2}
+		\end{figure}
+
+
+		To move the robot around using the bag file, we used the \textcolor{blue}{\$ rosbag play} command.
+		The command is shown in Figure \ref{fig:2b3}. After running the command, we were able to see the
+		robot moving around in the Gazebo environment. The graph of the active nodes and topics is shown
+		in Figure \ref{fig:2b3}.
+
+		\begin{figure}[H]
+			\centering
+			\includegraphics[width=0.8\textwidth]{Task_2/graph_while_playing.png}
+			\caption{A screenshot of the rqt\_graph while playing the bag file}
+			\label{fig:2b3}
+		\end{figure}
+
+	\subsection{Conclusions}
+
+	This assignment provided hands-on experience in orchestrating the integration of a simulated ROV with 
+	a teleoperation node and logging the motion commands for further analysis. The utilization of ROS tools
+	like \textcolor{blue}{\$ rosbag} and \textcolor{blue}{rqt\_graph} underscored the power of ROS in 
+	facilitating comprehensive robotic system development and analysis.
+
+\newpage
+
+\section{Task 3}
+
+	\subsection{Objective}
+
+	The objective of this task was to develop a custom node that generates and publishes 
+	forces and torques, serving as input for controlling the Autonomous Underwater Vehicle (AUV) 
+	simulated in the \textcolor{blue}{uuv\_gazebo/rexrov\_wrench\_control.launch} environment. 
+	Additionally, a launch file was created to seamlessly integrate the AUV and the custom control 
+	node into the underwater world spawned by \textcolor{blue}{uuv\_gazebo\_worlds/empty\_underwater\_world.launch} 
+	similar to the one in the second task.
+
+	\subsection{Part a)}
+	
+	A custom control node, named \textcolor{blue}{/teleop\_wrench\_keyboard}, was created to emulate 
+	the functionality of the \textcolor{blue}{/teleop\_twist\_keyboard} node. The node is responsible 
+	for generating forces and torques, publishing them to the \textcolor{blue}{/rexrov/thruster\_manager/input} 
+	topic. The node initializes as \textcolor{blue}{/teleop\_wrench\_keyboard} and continuously publishes
+	Wrench messages containing force and torque commands to \textcolor{blue}{/rexrov/thruster\_manager/input}. 
+	
+	\subsection{Part b)}
+
+	To integrate the custom control node into the underwater world, a launch file 
+	was created. The launch file is named \textcolor{blue}{teleop\_wrench\_control.launch}.
+	The launch file is shown in Figure \ref{fig:3b1}. The launch file is responsible for 
+	launching the underwater world, spawning the robot, and launching the custom control 
+	node. The launch file is included in the $.zip$ folder.
+
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=1.0\textwidth]{Task_3/launch_file.png}
+		\caption{A screenshot of the first launch file}
+		\label{fig:3b1}
+	\end{figure}
+
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=1.0\textwidth]{Task_3/other_launch_file.png}
+		\caption{A screenshot of the second launch file}
+		\label{fig:3b2}
+	\end{figure}
+
+	\subsection{Conclusions}
+
+	This exercise provided practical experience in developing a custom control node for 
+	generating forces and torques to control a robot within the ROS and Gazebo simulation 
+	environment. The integration of the node with the teleop launch process demonstrated 
+	the seamless coordination of custom control logic with existing robotic simulations.
+
+\newpage
+
+\section{Task 4}
+
+	\subsection{Objective}
+
+	The primary objective of this lab was to design, simulate, and control a custom 
+	robot like the ROV within the ROS and Gazebo environment. The tasks were for creating 
+	a URDF file, strategically placing thrusters, developing a control node, and 
+	coding the integration through a launch file. All the files can be found in the $.zip$ folder
+	under the \textcolor{blue}{simulation} folder.
+
+	\subsection{Part a)}
+	
+	A URDF file, named test.urdf, was created to describe the custom ROV. The design 
+	incorporated default geometric shapes to represent the ROV's structure. This file 
+	serves as the blueprint for the simulated robot within Gazebo.
+
+	\subsection{Part b)}
+
+	The placement of thrusters was strategically determined to ensure optimal control 
+	and maneuverability of the ROV. Key considerations included achieving stability, 
+	responsiveness, and efficient movement in an underwater environment. Thrusters were
+	strategically positioned to facilitate pitch, roll, and yaw control.
+
+	\subsection{Part c)}
+
+	For the node part we just used the custom node from the previous task. The node is
+	named \textcolor{blue}{/teleop\_wrench\_keyboard}. The node is responsible for
+	generating forces and torques, publishing them to the 
+	\textcolor{blue}{/robot/thruster\_manager/input}. 
+
+	\subsection{Part d)}
+
+	The launch file named \textcolor{blue}{test\_rviz.launch} was created to integrate
+	the robot into the RViz environment. The launch file is shown in Figure \ref{fig:4d1}. 
+	The launch file, named \textcolor{blue}{test\_gazebo.launch}, is responsible for 
+	launching the underwater world, spawning the robot, and launching the custom control 
+	node. The launch file is shown in Figure \ref{fig:4d1}. Both of the launch files are 
+	included in the $.zip$ folder.
+
+	Below you can see the screenshots of the robot launched in RViz and Gazebo, as well.
+	Respectively, the screenshots are shown in Figures \ref{fig: 4d2} and
+	\ref{fig: 4d4}.
+
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=1.0\textwidth]{Task_4/test_rviz.png}
+		\caption{A screenshot of the RViz launch file}
+		\label{fig:4d1}
+	\end{figure}
+
+\newpage
+
+	\begin{figure}[H]
+		\centering
+		\begin{subfigure}[b]{0.5\textwidth}
+			\centering
+			\includegraphics[width=\textwidth]{Task_4/robot_1.png}
+			\caption{Robot screenshot 1}
+			\label{fig: image 1}
+		\end{subfigure}
+		\hfill
+		\begin{subfigure}[b]{0.5\textwidth}
+			\centering
+			\includegraphics[width=\textwidth]{Task_4/robot_2.png}
+			\caption{Robot screenshot 2}
+			\label{fig: image 2}
+		\end{subfigure}
+		\hfill
+		\begin{subfigure}[b]{0.5\textwidth}
+			\centering
+			\includegraphics[width=\textwidth]{Task_4/robot_3.png}
+			\caption{Robot screenshot 3}
+			\label{fig: image 3}
+		\end{subfigure}
+		\hfill
+		\begin{subfigure}[b]{0.5\textwidth}
+			\centering
+			\includegraphics[width=\textwidth]{Task_4/robot_4.png}
+			\caption{Robot screenshot 4}
+			\label{fig: image 4}
+		\end{subfigure}
+		\caption{Robot spawned in RViz}
+		\label{fig: 4d2}
+	\end{figure}
+
+	\newpage
+
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=1.0\textwidth]{Task_4/test_gazebo.png}
+		\caption{A screenshot of the Gazebo launch file}
+		\label{fig: 4d3}
+	\end{figure}
+
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=1.0\textwidth]{Task_4/robot_in_gazebo.png}
+		\caption{Robot spawned in Gazebo}
+		\label{fig: 4d4}
+	\end{figure}
+
+	
+	\subsection{Conclusions}
+	
+	This lab provided a hands-on experience in the complete life cycle of developing 
+	and controlling a custom ROV in a simulated environment. The integration of URDF
+	modeling, strategic thruster placement, custom control node development, and 
+	launch file configuration demonstrated the power and flexibility of ROS and 
+	Gazebo in simulating and testing underwater robotic systems.
+	
+\newpage
+
+\section{References}
+
+	\begin{enumerate}
+		\item \url{https://wiki.ros.org/ROS/Tutorials}
+		\item \url{https://github.com/kedus42/uuv_simulator_noetic} 
+		\item \url{https://chat.openai.com/}
+		\item Lecture slides
+		\item TA's help during the tutorials 
+	\end{enumerate}
+
+\end{document}
+
+
+	
+
+

@@ -1,0 +1,12 @@
+<launch>
+ 
+   <!-- Launches the gazebo world-->
+   <include file="$(find uuv_gazebo_worlds)/launch/empty_underwater_world.launch"/>
+ 
+   <!-- Spawns the robot in the world launched with gazebo-->
+   <include file="$(find uuv_gazebo)/launch/rexrov_demos/rexrov_wrench_control.launch" />
+ 
+   <!-- Launches the control node that is similar to teleop_twist_keyboard-->
+   <include file="$(find uuv_gazebo)/launch/rexrov_demos/launch_wrench_control.launch" /> 
+ 
+</launch>
